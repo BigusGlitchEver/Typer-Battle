@@ -10,10 +10,22 @@ return {
   POPUP_TIME    = 0.80,   -- hit popup / "DUMMY ATTACKS!" flash lifetime
   HURT_TIME     = 1.00,   -- how long the dummy shows its hurt face
   JUMP_TIME     = 0.35,   -- jump state-flag duration
+  FLASH_TIME    = 0.30,   -- invalid-input red flash
   BOMB_FUSE     = 3.00,   -- armed -> auto-detonate
   BOMB_COOLDOWN = 6.00,   -- after detonation before it can re-arm
   DUMMY_MIN     = 4.00,   -- dummy attacks every 4..7s
   DUMMY_MAX     = 7.00,
+
+  -- attack-queue / bar timers. The two bars are 5s tall (hard cap); a tick is
+  -- drawn at each 1s. Every timer below is <= 5.0.
+  TIMER_MAX = 5.0,
+  TIMER = {
+    light  = { setup = 0.6, cooldown = 0.8 },
+    medium = { setup = 1.2, cooldown = 1.4 },   -- defined per spec (no arrow combo wired)
+    strong = { setup = 2.0, cooldown = 2.5 },
+    block  = { duration = 4.0, attack_delay = 0.4 },
+    bomb   = { setup = 3.0, cooldown = 1.5 },
+  },
 
   -- health
   MAX_HP = 100,

@@ -247,11 +247,12 @@ function ui.draw(game)
   local now = getTime()
 
   -- top HP cards: player (blue) left, KING SLOTH (red) right
-  drawTeamCard(16, 16, 424, 78, 'PLAYER', PLAYER_FACE, game.player.hp, game.player.maxHp, C.blue)
+  local pname, pface = game.character.name, game.character.face
+  drawTeamCard(16, 16, 424, 78, pname, pface, game.player.hp, game.player.maxHp, C.blue)
   drawTeamCard(460, 16, 424, 78, game.dummy.name, game.dummy:faceArt(), game.dummy.hp, game.dummy.maxHp, C.red)
 
   -- battlefield: two fighter cards + combat feed on the right
-  drawFighterCard(16, 104, 286, 188, PLAYER_FACE, 'PLAYER', C.blue, now < game.dummyFlashUntil)
+  drawFighterCard(16, 104, 286, 188, pface, pname, C.blue, now < game.dummyFlashUntil)
   drawFighterCard(314, 104, 286, 188, game.dummy:faceArt(), game.dummy.name, C.red, false)
   drawFeed(game, 620, 104, 264, 188)
 
@@ -273,6 +274,50 @@ end
 
 function ui.hitPlayAgain(x, y)
   return x >= btn.x and x <= btn.x + btn.w and y >= btn.y and y <= btn.y + btn.h
+end
+
+-- ===== character select screen ===================================
+
+function ui.drawSelect(index, list)
+  local W, H = config.WIN_W, config.WIN_H
+
+  printAt('CHOOSE YOUR FIGHTER', fonts.huge, 0, 40, W, 'center', C.purple2)
+  printAt('a very serious and dignified combat tournament', fonts.small, 0, 90, W, 'center', C.muted)
+
+  local n        = #list
+  local cw, gap  = 204, 12
+  local total    = n * cw + (n - 1) * gap
+  local x0       = (W - total) / 2
+  local cy, ch   = 130, 360
+
+  for i, char in ipairs(list) do
+    local x   = x0 + (i - 1) * (cw + gap)
+    local sel = (i == index)
+
+    if sel then
+      setColor(C.glow); lg.rectangle('fill', x - 5, cy - 5, cw + 10, ch + 10, 16, 16)
+      panel(x, cy, cw, ch, C.selFill, C.purple, 3, 14)
+    else
+      panel(x, cy, cw, ch, C.panel1, C.line, 1, 14)
+    end
+
+    printAt(char.face, fonts.face, x, cy + 24, cw, 'center', sel and C.white or C.text)
+    printAt(char.name, fonts.name, x + 8, cy + 84, cw - 16, 'center', sel and C.purple2 or C.text)
+    printAt(char.tagline, fonts.tiny, x + 12, cy + 116, cw - 24, 'center', C.muted)
+
+    -- move labels (light / medium / strong) -- labels only, not the pools
+    local my = cy + 206
+    local function moveRow(tier, m)
+      printAt(tier, fonts.tiny, x + 16, my, cw - 32, 'left', C.dim)
+      printAt(m.label, fonts.small, x + 16, my + 13, cw - 32, 'left', sel and C.text or C.muted)
+      my = my + 46
+    end
+    moveRow('LIGHT',  char.moves.light)
+    moveRow('MEDIUM', char.moves.medium)
+    moveRow('STRONG', char.moves.strong)
+  end
+
+  printAt('<-  ->  to choose          ENTER  to fight', fonts.mid, 0, H - 50, W, 'center', C.text)
 end
 
 return ui

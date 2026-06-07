@@ -42,6 +42,20 @@ local function onDir(game, dir)
   end
 end
 
+-- SELECT screen: left/right cycle (wrap), Enter/Space confirm. Mutates
+-- `sel.index` in place; returns true when the player confirms a fighter.
+function input.selectKeypressed(sel, key, count)
+  if key == 'escape' then love.event.quit(); return false end
+  if key == 'left' then
+    sel.index = (sel.index - 2) % count + 1
+  elseif key == 'right' then
+    sel.index = sel.index % count + 1
+  elseif key == 'return' or key == 'kpenter' or key == 'space' then
+    return true
+  end
+  return false
+end
+
 function input.keypressed(game, key)
   if not game.running then                               -- end screen
     if key == 'return' or key == 'kpenter' or key == 'space' then game:reset() end

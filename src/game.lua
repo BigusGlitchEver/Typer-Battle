@@ -11,12 +11,17 @@ local Light  = require 'src.attacks.Light'
 local Strong = require 'src.attacks.Strong'
 local Block  = require 'src.attacks.Block'
 local Bomb   = require 'src.attacks.Bomb'
-local Stats      = require 'src.stats'
-local CombatFeed = require 'src.feed'
+local Stats         = require 'src.stats'
+local CombatFeed    = require 'src.feed'
+local CharacterData = require 'src.characters.CharacterData'
 
 local Game = class('Game')
 
-function Game:initialize()
+-- A character is required: its word/popup pools are loaded into the attack
+-- system here, and the table is kept so the UI can show its name + face.
+function Game:initialize(character)
+  self.character = character or CharacterData.list[1]
+  CharacterData.apply(self.character)
   self:reset()
 end
 
